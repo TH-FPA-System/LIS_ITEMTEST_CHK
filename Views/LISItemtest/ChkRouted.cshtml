@@ -1,0 +1,44 @@
+﻿@model List<LIS_ITEMTEST_CHK.Models.SalesOrderRouteStatus>
+
+<a class="btn btn-primary" style="height: 34px;" href="@Url.Action("SNDespatchRemove", "ItemCheck")"> SNDespatchRemove </a>
+<div> &nbsp;</div>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Order No</th>
+            <th>Line No</th>
+            <th>Split No</th>
+            <th>Part</th>
+            <th>Date Req</th>
+            <th>Qty Req</th>
+            <th>Qty Routed</th>
+            <th>SOD Qty Routed</th>
+            <th>Serial</th>
+            <th>Last Maint</th>
+            <th>Last Maint Logon</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            // Highlight row if Qty Routed != Sod Qty Routed
+            var rowClass = item.QtyRouted != item.SodQtyRoute ? "table-danger" : "";
+
+            <tr class="@rowClass">
+                <td>@item.OrderNo</td>
+                <td>@item.LineNo</td>
+                <td>@item.SplitNo</td>
+                <td>@item.Part</td>
+                <td>@item.DateReqd.ToString("yyyy-MM-dd")</td>
+                <td>@item.QtyReqd</td>
+                <td>@item.QtyRouted</td>
+                <td>@item.SodQtyRoute</td>
+                <td>@item.Serial</td>
+                <td>@item.LastMaint.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                <td>@item.LastMaintLogon</td>
+                <td>@item.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>

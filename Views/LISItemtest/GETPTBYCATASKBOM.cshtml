@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html>
+
+<body>
+
+    <form class="row g-3" action="@Url.Action("GETPTBYCATASKBOM", "ItemCheck")">
+        <div class="col-auto"> <label style="margin-top:6px"> PART </label></div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="Part" value="@ViewBag.CAPt" />
+        </div>
+        <div class="col-auto"> <label style="margin-top:6px"> TASK </label></div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="taskChk" value="@ViewBag.taskChkPT" />
+        </div>
+        <div class="col-auto"> <label style="margin-top:6px"> COMPONENT </label></div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="PartNo" value="@ViewBag.partNo" />
+        </div>
+        <div class="col-md-auto"> <button type="submit" class="btn btn-dark mb-lg-1">OK</button> </div>
+    </form>
+    <div>&nbsp; </div>
+    <div>
+        <input id="search-text" placeholder="Search here" />
+        <button id="search-btn">Search</button>
+        <button id="reset-btn">Reset Search</button>
+        <button id="csv-btn">CSV</button>
+        <button id="xls-btn">Excel</button>
+        <div>&nbsp; </div>
+    </div>
+
+    <div id="grid-container" style="width: 100%; height: 750px;"></div>
+
+
+    <script>
+
+
+        var schema = [
+            { name: 'Part' },
+            { name: 'ComponentPart' },
+            { name: 'PartIssue' },
+            { name: 'TestType' },
+            { name: 'AbortOnFail' },
+            { name: 'NumberRetries' },
+            { name: 'RecordResult' },
+            { name: 'VerificationType' },
+            { name: 'LogicalFunction' },
+            { name: 'TestTag' },
+            { name: 'TestTagValue' },
+            { name: 'TestTagValueType' },
+            { name: 'LowerLimitTag' },
+            { name: 'LowerLimitValue' },
+            { name: 'UpperLimitTag' },
+            { name: 'UpperLimitValue' },
+            { name: 'LimitValueType' }
+        ];
+
+     
+        // Fetch data using AJAX
+        $.ajax({
+            url: '@Url.Action("JSONPTBOM", "ItemCheck")',
+            //data: { startDate: "2025-07-22", endDate: "2025-07-23", TaskNo: "7375", PartTestsNo:"" },
+                    data: {Part: "@ViewBag.CAPt", taskChk: "@ViewBag.taskChkPT", PartNo: "@ViewBag.partNo" },
+            //startDate=2025-07-22&endDate=2025-07-23&TaskNo=7375&PartTestsNo=
+            method: 'GET',
+            success: function (data) {
+
+                const obj = data; // FIXED — already an object
+
+                var dataStore = new FusionGrid.DataStore();
+                var dataTable = dataStore.createDataTable(obj, schema, {
+                    enableIndex: false
+                });
+
+                var container = document.getElementById('grid-container');
+
+                var gridConfig = {
+                    pagination: {
+                        enable: true,
+                        showPages: { enable: true, showTotal: true, userInput: true },
+                        showRecordCount: true,
+                        pageSize: { default: 30, options: [10, 20, 30, 50] },
+                        showJumpToEndButtons: true
+                    },
+                    defaultColumnOptions: {
+                        searchable: true,
+                        sortable: true,
+                        filter: true
+                    }
+                };
+
+                var grid = new FusionGrid(container, dataTable, gridConfig, {});
+                grid.render();
+
+                document.getElementById("xls-btn").addEventListener("click", () => {
+                    grid.export({ format: "xlsx", mode: "full", name: "xlsfile" });
+                });
+
+                document.getElementById("csv-btn").addEventListener("click", () => {
+                    grid.export({ format: "csv", mode: "full", name: "csvfile" });
+                });
+
+                document.getElementById("search-btn").addEventListener("click", () => {
+                    grid.search(document.getElementById("search-text").value);
+                });
+
+                document.getElementById("reset-btn").addEventListener("click", () => {
+                    grid.resetSearch();
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>

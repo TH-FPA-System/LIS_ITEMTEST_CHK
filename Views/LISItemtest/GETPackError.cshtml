@@ -1,0 +1,159 @@
+﻿@model List<LIS_ITEMTEST_CHK.Models.LISPackingError_MODEL>
+@{
+        ViewBag.Title = "Packing Error List";
+    }
+<h3>Packing Error Report</h3>
+
+@using (Html.BeginForm("GETPackError", "ItemCheck", FormMethod.Get))
+{
+    <div style="margin-bottom:10px;">
+        Computer:
+        <input type="text" name="computer" value="@ViewBag.Computer" class="form-control" style="width:200px;display:inline-block;" placeholder="Type ALL or computer name" />
+
+        Return Code:
+        <input type="text" name="returnCode" value="@ViewBag.ReturnCode" class="form-control" style="width:150px;display:inline-block;margin-left:10px;" placeholder="Type ALL or return code" />
+
+        <input type="submit" value="OK" class="btn btn-primary" style="margin-left:10px;" />
+        <input type="button" value="Export to Excel" class="btn btn-success" id="btnExportExcel" style="margin-left:10px;" />
+    </div>
+}
+
+<p>
+    <strong>Total Records:</strong> <span id="rowCount">@Model.Count</span>
+</p>
+
+<table class="table table-bordered table-striped" id="packErrorTable">
+    <thead>
+        <tr>
+            <th>Part</th>
+            <th>Serial</th>
+            <th>Status</th>
+            <th>Store Location</th>
+            <th>Task</th>
+            <th>Last Maint Logon</th>
+            <th>Computer</th>
+            <th>Return Code</th>
+            <th>Description</th>
+            <th>Date tested(Error Pack Station)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr data-serial="@item.Serial">
+                <td>@item.Part</td>
+                <td>@item.Serial</td>
+                <td>@item.Status</td>
+                <td>@item.Store_Location</td>
+                <td>@item.Task</td>
+                <td>@item.Last_Maint_Logon</td>
+                <td>@item.Computer</td>
+                <td>@item.Return_Code</td>
+                <td>@item.Description_Code</td>
+                <td>@item.DateTested.ToString("yyyy-MM-dd HH:mm:ss")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<style>
+    /* Smooth yellow blink for 15 seconds, then revert */
+    .blink-yellow td {
+        animation: smoothBlink 1s ease-in-out 15;
+    }
+
+    @@keyframes smoothBlink {
+        0%   { background-color: #fffacd; }
+        25%  { background-color: #fff59d; }
+        50%  { background-color: #fff176; }
+        75%  { background-color: #fff59d; }
+        100% { background-color: transparent; } /* revert to normal */
+    }
+</style>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script>
+        const tableBody = document.querySelector("#packErrorTable tbody");
+        const rowCountEl = document.getElementById("rowCount");
+
+        function getComputer() {
+            return $('input[name="computer"]').val() || "ALL";
+        }
+        function getReturnCode() {
+            return $('input[name="returnCode"]').val() || "ALL";
+        }
+
+        // Track existing rows by serial
+        let existingSerials = Array.from(document.querySelectorAll("#packErrorTable tbody tr"))
+                                   .map(r => r.dataset.serial);
+
+        function refreshData() {
+            const computer = getComputer();
+            const returnCode = getReturnCode();
+
+            $.getJSON('@Url.Action("GetPackErrorJson", "ItemCheck")',
+                { computer, returnCode },
+                function (data) {
+                    const newSerials = data.map(x => x.Serial);
+
+                    // Remove rows that no longer exist
+                    Array.from(tableBody.querySelectorAll("tr")).forEach(tr => {
+                        if (!newSerials.includes(tr.dataset.serial)) {
+                            tr.remove();
+                        }
+                    });
+
+                    // Track current serials after deletion
+                    existingSerials = Array.from(tableBody.querySelectorAll("tr")).map(r => r.dataset.serial);
+
+                    // Add only new rows to the top
+                    const newItems = data.filter(x => !existingSerials.includes(x.Serial));
+                    newItems.forEach(item => {
+                        const tr = document.createElement("tr");
+                        tr.dataset.serial = item.Serial;
+                        tr.classList.add("blink-yellow"); // 15-second smooth blink
+
+                        tr.innerHTML = `
+                            <td>${item.Part}</td>
+                            <td>${item.Serial}</td>
+                            <td>${item.Status}</td>
+                            <td>${item.Store_Location}</td>
+                            <td>${item.Task}</td>
+                            <td>${item.Last_Maint_Logon}</td>
+                            <td>${item.Computer}</td>
+                            <td>${item.Return_Code}</td>
+                            <td>${item.Description_Code}</td>
+                            <td>${formatDate(item.DateTested)}</td>`;
+
+                        tableBody.prepend(tr);
+                    });
+
+                    // Update existingSerials and total count
+                    existingSerials = Array.from(tableBody.querySelectorAll("tr")).map(r => r.dataset.serial);
+                    rowCountEl.textContent = existingSerials.length;
+                }
+            );
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const match = /Date\((\d+)\)/.exec(dateString);
+            const date = match ? new Date(parseInt(match[1])) : new Date(dateString);
+            if (isNaN(date)) return '';
+            const pad = n => n.toString().padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        }
+
+        // Poll every 3 seconds
+        setInterval(refreshData, 3000);
+
+        // Export to Excel
+        document.getElementById("btnExportExcel").addEventListener("click", function () {
+            const table = document.getElementById("packErrorTable");
+            const wb = XLSX.utils.table_to_book(table, { sheet: "PackingErrorReport" });
+            const fileName = `PackingErrorReport_${new Date().toISOString().slice(0,19).replace(/[:T]/g,"_")}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        });
+    </script>
+}

@@ -1,0 +1,61 @@
+﻿@model IEnumerable<LIS_ITEMTEST_CHK.Models.SerialDespatch>
+
+<table id="LISITemsTestTable" class="table table-striped table-hover table-bordered">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.ActionDate) (By Click Remove)</th>
+            <th>@Html.DisplayNameFor(model => model.OrderNo)</th>
+            <th>@Html.DisplayNameFor(model => model.OrderType)</th>
+            <th>@Html.DisplayNameFor(model => model.LineNo)</th>
+            <th>@Html.DisplayNameFor(model => model.OrderCompany)</th>
+            <th>@Html.DisplayNameFor(model => model.SplitNo)</th>
+            <th>@Html.DisplayNameFor(model => model.Part)</th>
+            <th>@Html.DisplayNameFor(model => model.ManifestNo)</th>
+            <th>@Html.DisplayNameFor(model => model.ManifestStatus)</th>
+            <th>@Html.DisplayNameFor(model => model.ManifestDate)</th>
+            <th>@Html.DisplayNameFor(model => model.ShipTo)</th>
+            <th>@Html.DisplayNameFor(model => model.Serial)</th>
+            <th>@Html.DisplayNameFor(model => model.LastMaint)</th>
+            <th>@Html.DisplayNameFor(model => model.LastMaintLogon)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => m.ActionDate)</td>
+                <td>@Html.DisplayFor(modelItem => m.OrderNo)</td>
+                <td>@Html.DisplayFor(modelItem => m.OrderType)</td>
+                <td>@Html.DisplayFor(modelItem => m.LineNo)</td>
+                <td>@Html.DisplayFor(modelItem => m.OrderCompany)</td>
+                <td>@Html.DisplayFor(modelItem => m.SplitNo)</td>
+                <td>@Html.DisplayFor(modelItem => m.Part)</td>
+                <td>@Html.DisplayFor(modelItem => m.ManifestNo)</td>
+                <td>@Html.DisplayFor(modelItem => m.ManifestStatus)</td>
+                <td>@Html.DisplayFor(modelItem => m.ManifestDate)</td>
+                <td>@Html.DisplayFor(modelItem => m.ShipTo)</td>
+                <td>@Html.DisplayFor(modelItem => m.Serial)</td>
+                <td>@Html.DisplayFor(modelItem => m.LastMaint)</td>
+                <td>@Html.DisplayFor(modelItem => m.LastMaintLogon)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a class="btn btn-primary" style="height: 34px;" href="@Url.Action("SNDespatchRemove", "ItemCheck")"> SNDespatchRemove </a>
+<a class="btn btn-primary" style="height: 34px;" href="@Url.Action("ChkRouted", "ItemCheck")"> ChkRouted </a>
+    <script>
+        new DataTable('#LISITemsTestTable', {
+            layout: {
+                topStart: {
+                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                }
+            },
+            scrollCollapse: true,
+            scroller: true,
+            scrollY: 600,
+            ordering: false,
+            columnDefs: [
+                { targets: '_all', className: 'dt-nowrap' }
+            ]
+        });
+    </script>

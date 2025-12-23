@@ -1,0 +1,50 @@
+﻿@model LIS_ITEMTEST_CHK.Models.SerialDespatch
+
+<form class="row g-4" action="@Url.Action("SNDespatchRemove", "ItemCheck")" method="get" onsubmit="return confirm('Are you sure you want to remove this serial?');">
+    <div class="col-auto">
+        <label>
+            SerialNo
+            <input class="form-control" type="text" name="Serial" value="@ViewBag.SerialDP"
+                   minlength="9" maxlength="9" required pattern="[A-Z0-9]{9}"
+                   title="Please enter 9 uppercase letters or numbers (A–Z, 0–9)"
+                   oninput="this.value = this.value.toUpperCase();" />
+        </label>
+        <button type="submit" class="btn btn-dark mb-lg-1">Remove</button>
+    </div>
+</form>
+
+<table id="LISITemsTestTable" class="table table-striped table-hover table-bordered">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Serial)</th>
+            <th>@Html.DisplayNameFor(model => model.OrderNo)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@Html.DisplayFor(model => model.Serial)</td>
+            <td>@Html.DisplayFor(model => model.OrderNo)</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 style="color: red;">@ViewBag.Error</h2>
+<h2 style="color: green;">@ViewBag.Message</h2>
+<a class="btn btn-primary" style="height: 34px;" href="@Url.Action("LogRemovedSND", "ItemCheck")"> LogRemovedSND </a>
+<a class="btn btn-primary" style="height: 34px;" href="@Url.Action("LogUpdatedSOD", "ItemCheck")"> LogUpdatedSOD </a>
+<a class="btn btn-primary" style="height: 34px;" href="@Url.Action("ChkRouted", "ItemCheck")"> ChkRouted </a>
+
+@section scripts {
+    <script>
+        new DataTable('#LISITemsTestTable', {
+            layout: {
+                topStart: {
+                    buttons: ['copy', 'csv', 'excel', 'pdf', 'print']
+                }
+            },
+            scrollCollapse: true,
+            scroller: true,
+            scrollY: 600
+        });
+    </script>
+}
