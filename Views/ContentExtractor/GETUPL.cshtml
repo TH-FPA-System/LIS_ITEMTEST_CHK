@@ -1,0 +1,79 @@
+﻿@{
+    ViewBag.Title = "Upload Serial Image";
+}
+
+<h2>Upload Serial Image (Paste with Ctrl+V)</h2>
+
+<div id="pasteArea" style="border:2px dashed #ccc; padding:20px; text-align:center;">
+    <p>Paste your image here (Ctrl + V)</p>
+    <p>Or use the upload button below</p>
+    <img id="previewImage" src="@ViewBag.UploadedImage" alt="Preview"
+         style="max-width:400px; display:@(ViewBag.UploadedImage != null ? "block" : "none"); border:1px solid #ccc; margin-top:10px;" />
+</div>
+
+@using (Html.BeginForm("", "TOUPL", FormMethod.Post, new { enctype = "multipart/form-data", id = "uploadForm" }))
+{
+    <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" style="margin-top:10px;" />
+    <br />
+    <button type="submit" class="btn btn-primary">Upload</button>
+}
+
+@if (ViewBag.SerialNumber != null)
+{
+    <hr />
+    <h3>Results:</h3>
+    <p>
+        <strong>Serial Number:</strong>
+        <span id="serialText">@ViewBag.SerialNumber</span>
+        <button class="btn btn-sm btn-success" onclick="copySerialText()">Copy Text</button>
+    </p>
+    <p><strong>Confidence:</strong> @ViewBag.Confidence</p>
+    <button class="btn btn-sm btn-info" onclick="copyImage()">Copy Image</button>
+}
+
+<script>
+    // Paste event
+    document.addEventListener("paste", function (e) {
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf("image") !== -1) {
+                const blob = items[i].getAsFile();
+                const fileInput = document.getElementById("imageFile");
+
+                // Preview
+                const img = document.getElementById("previewImage");
+                img.src = URL.createObjectURL(blob);
+                img.style.display = "block";
+
+                // Assign blob to file input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(blob);
+                fileInput.files = dataTransfer.files;
+
+                // Auto-submit
+                document.getElementById("uploadForm").submit();
+            }
+        }
+    });
+
+    // Copy serial text
+    function copySerialText() {
+        var serial = document.getElementById("serialText").innerText;
+        navigator.clipboard.writeText(serial).then(() => {
+            alert("Serial Number copied: " + serial);
+        });
+    }
+
+    // Copy image to clipboard
+    async function copyImage() {
+        try {
+            const img = document.getElementById("previewImage");
+            const response = await fetch(img.src);
+            const blob = await response.blob();
+            await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+            alert("Image copied to clipboard!");
+        } catch (err) {
+            alert("Failed to copy image: " + err);
+        }
+    }
+</script>
